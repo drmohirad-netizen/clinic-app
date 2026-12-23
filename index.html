@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="عيادة الباقر">
+<meta name="theme-color" content="#1e6fd9">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>عيادة د. محمد الباقر سعد</title>
+<style>
+[hidden]{display:none!important}
+:root{--b:#1e6fd9;--bg:#f3f6fb;--red:#dc2626;--green:#16a34a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:#1f2937;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--b);color:#fff;display:flex;align-items:center;gap:10px;padding:12px;padding-top:calc(12px + env(safe-area-inset-top))}
+.logo{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#fff}
+h1{font-size:17px;margin:0;flex:1}
+.cnt{display:flex;gap:6px}
+.cnt div{background:rgba(255,255,255,.18);border-radius:10px;padding:6px 8px;text-align:center;font-size:11px;min-width:70px}
+.cnt b{display:block;font-size:18px}
+nav{display:flex;overflow-x:auto;background:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid #e5e7eb}
+.tab{flex:1;min-width:76px;border:0;background:none;padding:12px 6px;font-size:14px;color:#6b7280}
+.tab.on{color:var(--b);border-bottom:3px solid var(--b);font-weight:700}
+section{padding:12px;max-width:640px;margin:auto}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;margin:4px 0 8px;background:#fff;font-family:inherit}
+label{font-size:13px;color:#6b7280;display:block}
+button{font-family:inherit;border:0;border-radius:10px;padding:9px 12px;background:var(--b);color:#fff;font-size:14px;cursor:pointer;margin-top:6px}
+button.ghost{background:#e8efff;color:var(--b)}
+button.danger{background:#fee2e2;color:var(--red)}
+.qp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.qp button{background:#eef2ff;color:var(--b);padding:6px 10px;margin:0}
+.teeth{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0}
+.tooth{background:#eef2f7;color:#334155;padding:8px 0;margin:0;border-radius:8px}
+.tooth.on{color:#fff}
+.row{display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:6px;align-items:center}
+.row input,.row select{margin:4px 0}
+.badge{background:#e0e7ff;color:#3730a3;border-radius:8px;padding:2px 8px;font-size:12px}
+.red{color:var(--red)}.green{color:var(--green)}
+.thumb{width:70px;height:70px;object-fit:cover;border-radius:10px;margin:4px 4px 0 0}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.hint{font-size:12px;color:#92400e;background:#fffbeb;border-radius:8px;padding:8px;margin:6px 0}
+.total{font-weight:700;font-size:16px;margin:8px 0}
+.small{font-size:13px;color:#4b5563;margin:4px 0}
+.chk{display:inline-flex;align-items:center;gap:4px;margin:4px 8px 4px 0;font-size:14px;color:#1f2937}
+.chk input{width:auto;margin:0}
+h3{margin:6px 0}
+ul{padding-right:18px;margin:4px 0}
+@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="icon.png" class="logo" alt="" onerror="this.remove()">
+  <h1>عيادة د. محمد الباقر سعد</h1>
+  <div class="cnt">
+    <div><b id="cTotal">0</b>عدد المراجعين الكلي</div>
+    <div><b id="cMonth">0</b>عدد المراجعين الشهري</div>
+  </div>
+</header>
+
+<nav>
+  <button class="tab on" data-t="patients" onclick="show('patients')">المرضى</button>
+  <button class="tab" data-t="visits" onclick="show('visits')">الزيارات</button>
+  <button class="tab" data-t="expenses" onclick="show('expenses')">المصروفات</button>
+  <button class="tab" data-t="reports" onclick="show('reports')">التقارير</button>
+  <button class="tab" data-t="backup" onclick="show('backup')">نسخ احتياطي</button>
+</nav>
+
+<!-- PATIENTS -->
+<section id="patients">
+  <div class="card">
+    <h3>مريض جديد</h3>
+    <label>الاسم</label><input id="pName">
+    <div class="grid">
+      <div><label>رقم الهاتف</label><input id="pPhone" inputmode="tel"></div>
+      <div><label>العمر</label><input id="pAge" inputmode="numeric"></div>
+    </div>
+    <label>محل السكن</label><input id="pRes">
+    <label>الأمراض المزمنة</label><input id="pChronic">
+    <label>ملاحظات أخرى</label><input id="pNotes">
+    <label>صورة للملف</label><input type="file" id="pPhoto" accept="image/*">
+    <button onclick="addPatient()">إضافة المريض</button>
+  </div>
+  <input id="pSearch" placeholder="بحث بالاسم أو الهاتف أو الرقم" oninput="renderPatients()">
+  <div id="pList"></div>
+</section>
+
+<!-- VISITS -->
+<section id="visits" hidden>
+  <div class="card">
+    <label>المريض</label>
+    <select id="vPatient"></select>
+    <div class="grid">
+      <div><label>التاريخ</label><input type="date" id="vDate"></div>
+      <div>
+        <label>نوع الزيارة</label>
+        <select id="vType" onchange="typeChanged()">
+          <option value="general">علاج عام</option>
+          <option value="ortho">تقويم</option>
+          <option value="implant">زراعة</option>
+          <option value="rootcanal">حشوة الجذر</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="gen">
+      <label>المخطط السني (اضغط السن لإضافة علاج)</label>
+      <div class="teeth" id="teeth"></div>
+      <div id="rows"></div>
+      <div class="total">المجموع: <span id="gTotal">0 د.ع</span></div>
+    </div>
+
+    <div id="ortho" hidden>
+      <div class="hint">أول زيارة للتقويم: اكتب المبلغ الكلي للعلاج في "التكلفة". الزيارات اللاحقة: ضع التكلفة صفر واكتب المدفوع فقط.</div>
+      <div class="grid">
+        <div><label>نوع السلك</label><select id="vWire"><option>SS</option><option>NiTi</option><option>TMA</option></select></div>
+        <div><label>قياس السلك</label><select id="vWireSize"></select></div>
+      </div>
+      <label>المشاكل الموجودة</label>
+      <div id="probs"></div>
+    </div>
+
+    <div id="impl" hidden>
+      <div class="grid">
+        <div><label>نوع الزراعة</label><select id="vKind"><option value="single">سن واحد</option><option value="full">قوس كامل</option></select></div>
+        <div><label>نوع الزرعة</label><input id="vImpType"></div>
+      </div>
+      <div class="hint">موعد المتابعة يُحسب تلقائياً بعد 3 أشهر من تاريخ الزيارة.</div>
+    </div>
+
+    <div id="rc" hidden>
+      <label>جلسات حشوة الجذر (4 جلسات)</label>
+      <input class="sess" placeholder="الجلسة 1">
+      <input class="sess" placeholder="الجلسة 2">
+      <input class="sess" placeholder="الجلسة 3">
+      <input class="sess" placeholder="الجلسة 4">
+    </div>
+
+    <label>شغل الجلسة / التفاصيل</label>
+    <input id="vNote" list="works">
+    <datalist id="works"></datalist>
+
+    <div id="costWrap">
+      <label>التكلفة</label>
+      <input id="vCost" class="amt" inputmode="numeric" placeholder="مثال: 60 تعني 60,000">
+      <div class="qp" data-for="vCost">
+        <button data-v="50">50</button><button data-v="100">100</button><button data-v="250">250</button><button data-v="500">500</button><button data-v="1000">1,000</button>
+      </div>
+    </div>
+
+    <label>المدفوع في هذه الزيارة</label>
+    <input id="vPaid" class="amt" inputmode="numeric">
+    <div class="qp" data-for="vPaid">
+      <button data-v="25">25</button><button data-v="50">50</button><button data-v="100">100</button><button data-v="250">250</button>
+    </div>
+    <button onclick="saveVisit()">حفظ الزيارة</button>
+  </div>
+  <div id="vList"></div>
+</section>
+
+<!-- EXPENSES -->
+<section id="expenses" hidden>
+  <div class="card">
+    <div class="grid">
+      <div><label>التاريخ</label><input type="date" id="eDate"></div>
+      <div><label>الفئة</label><select id="eCat"></select></div>
+    </div>
+    <label>المبلغ</label>
+    <input id="eAmt" class="amt" inputmode="numeric">
+    <div class="qp" data-for="eAmt">
+      <button data-v="50">50</button><button data-v="100">100</button><button data-v="250">250</button><button data-v="500">500</button>
+    </div>
+    <label>ملاحظة</label><input id="eNote">
+    <button onclick="addExpense()">إضافة مصروف</button>
+  </div>
+  <div id="eList"></div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" hidden>
+  <div class="card">
+    <label>الشهر</label>
+    <input type="month" id="rMonth" onchange="renderReport()">
+  </div>
+  <div id="rOut"></div>
+</section>
+
+<!-- BACKUP -->
+<section id="backup" hidden>
+  <div class="card">
+    <h3>نسخة احتياطية</h3>
+    <p class="small">البيانات محفوظة على هذا الجهاز فقط. صدّر نسخة واستوردها في جهاز آخر لنقل البيانات.</p>
+    <button onclick="exportData()">تصدير نسخة</button>
+    <label style="margin-top:12px">استيراد نسخة</label>
+    <input type="file" id="importFile" accept="application/json">
+  </div>
+</section>
+
+<script>
+const KEY = 'clinicDB_v1';
+let db = JSON.parse(localStorage.getItem(KEY) || 'null') || { patients: [], visits: [], expenses: [], nextId: 1 };
+let rows = [];
+let pendingPhoto = null;
+
+const TYPES = { general: 'علاج عام', ortho: 'تقويم', implant: 'زراعة', rootcanal: 'حشوة الجذر' };
+const TREAT = {
+  filling: ['حشوة تجميلية', '#3b82f6'], extraction: ['قلع', '#ef4444'], cleaning: ['تنظيف', '#10b981'],
+  rootcanal: ['حشوة جذر', '#a855f7'], crown: ['تركيب تاج', '#f59e0b'], implant: ['زراعة', '#0ea5e9'], other: ['أخرى', '#64748b']
+};
+const EXP = ['مواد', 'مكاتب الزراعة', 'إيجار', 'مختبر', 'رواتب المساعدين الأسبوعية', 'إعلانات ورعاية', 'أخرى'];
+const WSIZES = ['0.012', '0.014', '0.016', '0.018', '0.016x0.022', '0.017x0.025', '0.018x0.025', '0.019x0.025'];
+const PROBS = ['Cross bite', 'Open bite', 'Class I', 'Class II', 'Class III', 'تزاحم', 'Deep bite'];
+const WORKS = ['زراعة سن', 'حشوة تجميلية (كومبوزيت)', 'حشوة جذر', 'تنظيف أسنان', 'قلع', 'تركيب تاج', 'تقويم أسنان'];
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n || 0).toLocaleString('en-US');
+const fmtNum = n => (n ? Number(n).toLocaleString('en-US') : '');
+const money = n => num(n) + ' د.ع';
+const todayStr = () => new Date().toLocaleDateString('en-CA');
+const sum = (arr, f) => arr.reduce((a, x) => a + (Number(x[f]) || 0), 0);
+const bal = pid => {
+  const vs = db.visits.filter(v => v.pid === pid);
+  const cost = sum(vs, 'cost'), paid = sum(vs, 'paid');
+  return { cost, paid, rem: cost - paid };
+};
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { alert('الذاكرة ممتلئة. صدّر نسخة احتياطية ثم احذف بعض الصور'); }
+};
+// typing 60 means 60,000
+function parseAmt(s) {
+  let n = Number(String(s).replace(/[,\s]/g, ''));
+  if (!n) return 0;
+  if (n < 1000) n *= 1000;
+  return Math.round(n);
+}
+function addMonths(d, m) {
+  const x = new Date(d + 'T00:00:00');
+  x.setMonth(x.getMonth() + m);
+  return x.toLocaleDateString('en-CA');
+}
+function dayName(d) {
+  return new Date(d + 'T00:00:00').toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'numeric', year: '2-digit' });
+}
+function waLink(phone, text) {
+  const p = String(phone).replace(/\D/g, '').replace(/^0/, '964');
+  return 'https://wa.me/' + p + '?text=' + encodeURIComponent(text);
+}
+function readPhoto(file) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const s = Math.min(1, 800 / Math.max(img.width, img.height));
+        c.width = img.width * s; c.height = img.height * s;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+// ---------- navigation ----------
+function show(t) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('section').forEach(s => s.hidden = s.id !== t);
+  render();
+}
+
+function render() {
+  const m = todayStr().slice(0, 7);
+  $('#cTotal').textContent = num(db.patients.length);
+  $('#cMonth').textContent = num(new Set(db.visits.filter(v => v.date.startsWith(m)).map(v => v.pid)).size);
+  renderPatients();
+  renderPatientSelect();
+  renderVisits();
+  renderExpenses();
+  renderReport();
+}
+
+// ---------- patients ----------
+function addPatient() {
+  const name = $('#pName').value.trim();
+  if (!name) return alert('اكتب اسم المريض');
+  db.patients.push({
+    id: db.nextId++, name,
+    phone: $('#pPhone').value.trim(), age: $('#pAge').value.trim(),
+    residence: $('#pRes').value.trim(), chronic: $('#pChronic').value.trim(),
+    notes: $('#pNotes').value.trim(), photos: pendingPhoto ? [pendingPhoto] : []
+  });
+  pendingPhoto = null;
+  ['#pName', '#pPhone', '#pAge', '#pRes', '#pChronic', '#pNotes', '#pPhoto'].forEach(s => $(s).value = '');
+  save(); render();
+}
+$('#pPhoto').addEventListener('change', async e => {
+  pendingPhoto = e.target.files[0] ? await readPhoto(e.target.files[0]) : null;
+});
+function deletePatient(id) {
+  if (!confirm('حذف المريض وكل زياراته؟')) return;
+  db.patients = db.patients.filter(p => p.id !== id);
+  db.visits = db.visits.filter(v => v.pid !== id);
+  save(); render();
+}
+function renderPatients() {
+  const q = $('#pSearch').value.trim();
+  const list = db.patients
+    .filter(p => !q || p.name.includes(q) || String(p.id) === q || (p.phone || '').includes(q))
+    .sort((a, b) => b.id - a.id);
+  $('#pList').innerHTML = list.map(p => {
+    const b = bal(p.id);
+    return `<div class="card">
+      <div><span class="badge">رقم ${p.id}</span> <b>${esc(p.name)}</b></div>
+      <div class="small">📞 ${esc(p.phone)} · العمر ${esc(p.age)} · ${esc(p.residence)}</div>
+      <div class="small">الأمراض المزمنة: ${esc(p.chronic) || '—'}</div>
+      ${p.notes ? `<div class="small">${esc(p.notes)}</div>` : ''}
+      ${(p.photos || []).map(s => `<img class="thumb" src="${s}">`).join('')}
+      <div>المتبقي: <b class="${b.rem > 0 ? 'red' : 'green'}">${money(b.rem)}</b></div>
+      <div class="btns">
+        <button class="ghost" data-go="${p.id}">زيارة جديدة</button>
+        <button class="danger" data-del="${p.id}">حذف</button>
+      </div></div>`;
+  }).join('') || '<p class="small">لا يوجد مرضى</p>';
+}
+
+// ---------- visits ----------
+function renderPatientSelect() {
+  const cur = $('#vPatient').value;
+  $('#vPatient').innerHTML = '<option value="">اختر المريض</option>' +
+    [...db.patients].sort((a, b) => a.id - b.id).map(p => `<option value="${p.id}">#${p.id} - ${esc(p.name)}</option>`).join('');
+  $('#vPatient').value = cur;
+}
+function typeChanged() {
+  const t = $('#vType').value;
+  $('#gen').hidden = t !== 'general';
+  $('#ortho').hidden = t !== 'ortho';
+  $('#impl').hidden = t !== 'implant';
+  $('#rc').hidden = t !== 'rootcanal';
+  $('#costWrap').hidden = t === 'general';
+}
+function renderTeeth() {
+  $('#teeth').innerHTML = [...Array(32)].map((_, i) => {
+    const n = i + 1, r = rows.find(x => x.tooth === n);
+    return `<button class="tooth ${r ? 'on' : ''}" style="${r ? 'background:' + TREAT[r.treat][1] : ''}" data-tooth="${n}">${n}</button>`;
+  }).join('');
+}
+function renderRows() {
+  $('#rows').innerHTML = rows.map((r, i) => `
+    <div class="row">
+      <b>${r.tooth}</b>
+      <select class="rt" data-i="${i}">${Object.entries(TREAT).map(([k, [l]]) => `<option value="${k}" ${k === r.treat ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <input class="amt rcost" data-i="${i}" inputmode="numeric" value="${fmtNum(r.cost)}" placeholder="السعر">
+      <button class="danger" data-rm="${i}">✕</button>
+    </div>`).join('');
+}
+function updateTotal() {
+  $('#gTotal').textContent = money(rows.reduce((a, r) => a + r.cost, 0));
+}
+function clearVisitForm() {
+  rows = [];
+  renderTeeth(); renderRows(); updateTotal();
+  ['#vCost', '#vPaid', '#vNote', '#vImpType'].forEach(s => $(s).value = '');
+  document.querySelectorAll('.prob').forEach(c => c.checked = false);
+  document.querySelectorAll('.sess').forEach(i => i.value = '');
+}
+function saveVisit() {
+  const pid = +$('#vPatient').value;
+  if (!pid) return alert('اختر المريض أولاً');
+  const t = $('#vType').value, date = $('#vDate').value || todayStr();
+  const v = {
+    id: Date.now(), pid, date, type: t,
+    cost: t === 'general' ? rows.reduce((a, r) => a + r.cost, 0) : parseAmt($('#vCost').value),
+    paid: parseAmt($('#vPaid').value),
+    teeth: t === 'general' ? rows.map(r => ({ ...r })) : [],
+    note: $('#vNote').value.trim()
+  };
+  if (t === 'ortho') {
+    v.wire = $('#vWire').value;
+    v.wireSize = $('#vWireSize').value;
+    v.problems = [...document.querySelectorAll('.prob:checked')].map(c => c.value);
+  }
+  if (t === 'implant') {
+    v.kind = $('#vKind').value;
+    v.implantType = $('#vImpType').value.trim();
+    v.followUp = addMonths(date, 3);
+  }
+  if (t === 'rootcanal') v.sessions = [...document.querySelectorAll('.sess')].map(i => i.value.trim());
+  if (!v.cost && !v.paid && !v.note) return alert('أدخل التكلفة أو المدفوع');
+  db.visits.push(v);
+  save(); clearVisitForm(); render();
+}
+function renderVisits() {
+  const list = [...db.visits].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+  $('#vList').innerHTML = list.map(v => {
+    const p = db.patients.find(x => x.id === v.pid);
+    let det = '';
+    if (v.type === 'general') det = v.teeth.map(t => `سن ${t.tooth}: ${TREAT[t.treat][0]}`).join('، ');
+    if (v.type === 'ortho') det = `سلك ${v.wire || ''} ${v.wireSize || ''} — ${(v.problems || []).join('، ')}`;
+    if (v.type === 'implant') det = `${v.kind === 'full' ? 'قوس كامل' : 'سن واحد'} — ${esc(v.implantType)} — المتابعة: ${v.followUp}`;
+    if (v.type === 'rootcanal') det = (v.sessions || []).map((s, i) => `جلسة ${i + 1}: ${esc(s)}`).join('<br>');
+    return `<div class="card">
+      <div><b>${v.date}</b> <span class="badge">${TYPES[v.type]}</span></div>
+      <div><b>${p ? '#' + p.id + ' ' + esc(p.name) : '(محذوف)'}</b></div>
+      <div class="small">${det}</div>
+      ${v.note ? `<div class="small">${esc(v.note)}</div>` : ''}
+      <div>التكلفة: ${money(v.cost)} · المدفوع: <span class="green">${money(v.paid)}</span></div>
+      <div class="btns">
+        ${v.followUp && p && p.phone ? `<button class="ghost" data-wa="${v.id}">تذكير واتساب</button>` : ''}
+        <button class="danger" data-vdel="${v.id}">حذف</button>
+      </div></div>`;
+  }).join('') || '<p class="small">لا توجد زيارات</p>';
+}
+
+// ---------- expenses ----------
+function addExpense() {
+  const amount = parseAmt($('#eAmt').value);
+  if (!amount) return alert('أدخل المبلغ');
+  db.expenses.push({ id: Date.now(), date: $('#eDate').value || todayStr(), cat: $('#eCat').value, amount, note: $('#eNote').value.trim() });
+  $('#eAmt').value = ''; $('#eNote').value = '';
+  save(); render();
+}
+function renderExpenses() {
+  $('#eList').innerHTML = [...db.expenses].sort((a, b) => b.date.localeCompare(a.date)).map(e => `
+    <div class="card">
+      <div><b>${e.date}</b> <span class="badge">${esc(e.cat)}</span></div>
+      <div>${money(e.amount)} ${esc(e.note)}</div>
+      <div class="btns"><button class="danger" data-edel="${e.id}">حذف</button></div>
+    </div>`).join('') || '<p class="small">لا توجد مصروفات</p>';
+}
+
+// ---------- reports ----------
+function renderReport() {
+  const m = $('#rMonth').value || todayStr().slice(0, 7);
+  const vs = db.visits.filter(v => v.date.startsWith(m));
+  const ex = db.expenses.filter(e => e.date.startsWith(m));
+  const rev = sum(vs, 'paid'), exp = sum(ex, 'amount'), profit = rev - exp;
+  const pct = rev ? (profit / rev) * 100 : 0;
+  const days = {};
+  vs.forEach(v => {
+    const p = db.patients.find(x => x.id === v.pid);
+    (days[v.date] ||= new Set()).add(p ? `${p.name} (#${p.id})` : '—');
+  });
+  const dayHtml = Object.keys(days).sort().reverse().map(d => `
+    <div class="card"><b>${dayName(d)}</b> — ${days[d].size} مراجع
+      <ul>${[...days[d]].map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`).join('')
+    || '<p class="small">لا توجد زيارات في هذا الشهر</p>';
+  $('#rOut').innerHTML = `
+    <div class="card">
+      <div>الإيرادات: <b>${money(rev)}</b></div>
+      <div>المصروفات: <b>${money(exp)}</b></div>
+      <div>صافي الربح: <b class="${profit < 0 ? 'red' : 'green'}">${money(profit)}</b></div>
+      <div>نسبة الربح: <b>${pct.toFixed(1)}%</b></div>
+    </div>
+    <h3>المراجعون حسب اليوم</h3>${dayHtml}`;
+}
+
+// ---------- backup ----------
+function exportData() {
+  const blob = new Blob([JSON.stringify(db)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'clinic-backup-' + todayStr() + '.json';
+  a.click();
+}
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!d.patients || !d.visits) throw new Error();
+      if (!confirm('سيتم استبدال البيانات الحالية. متابعة؟')) return;
+      db = d; save(); render(); alert('تم الاستيراد');
+    } catch (err) { alert('ملف غير صالح'); }
+  };
+  r.readAsText(f);
+});
+
+// ---------- events ----------
+$('#teeth').addEventListener('click', e => {
+  const b = e.target.closest('.tooth');
+  if (!b) return;
+  const n = +b.dataset.tooth;
+  const i = rows.findIndex(r => r.tooth === n);
+  if (i >= 0) rows.splice(i, 1); else rows.push({ tooth: n, treat: 'filling', cost: 0 });
+  renderRows(); renderTeeth(); updateTotal();
+});
+$('#rows').addEventListener('click', e => {
+  const b = e.target.closest('[data-rm]');
+  if (!b) return;
+  rows.splice(+b.dataset.rm, 1);
+  renderRows(); renderTeeth(); updateTotal();
+});
+$('#rows').addEventListener('change', e => {
+  if (e.target.classList.contains('rt')) { rows[+e.target.dataset.i].treat = e.target.value; renderTeeth(); }
+});
+$('#rows').addEventListener('input', e => {
+  if (e.target.classList.contains('rcost')) { rows[+e.target.dataset.i].cost = parseAmt(e.target.value); updateTotal(); }
+});
+document.addEventListener('focusout', e => {
+  if (e.target.classList.contains('amt')) e.target.value = fmtNum(parseAmt(e.target.value));
+});
+document.addEventListener('click', e => {
+  const t = e.target;
+  const qp = t.closest('.qp button');
+  if (qp) {
+    document.getElementById(qp.parentElement.dataset.for).value = fmtNum(qp.dataset.v * 1000);
+    return;
+  }
+  const x = t.closest('[data-del],[data-go],[data-vdel],[data-edel],[data-wa]');
+  if (!x) return;
+  if (x.dataset.del) deletePatient(+x.dataset.del);
+  else if (x.dataset.go) { $('#vPatient').value = x.dataset.go; show('visits'); }
+  else if (x.dataset.vdel) {
+    if (confirm('حذف الزيارة؟')) { db.visits = db.visits.filter(v => String(v.id) !== x.dataset.vdel); save(); render(); }
+  }
+  else if (x.dataset.edel) { db.expenses = db.expenses.filter(v => String(v.id) !== x.dataset.edel); save(); render(); }
+  else if (x.dataset.wa) {
+    const v = db.visits.find(y => String(y.id) === x.dataset.wa);
+    const p = db.patients.find(y => y.id === v.pid);
+    const msg = `تذكير من عيادة د. محمد الباقر سعد: موعد متابعة بتاريخ ${v.followUp}. نرجو الحضور في موعده. شكراً.`;
+    window.open(waLink(p.phone, msg), '_blank');
+  }
+});
+
+// ---------- init ----------
+$('#vDate').value = todayStr();
+$('#eDate').value = todayStr();
+$('#rMonth').value = todayStr().slice(0, 7);
+$('#wSize, #vWireSize').length;
+$('#vWireSize').innerHTML = WSIZES.map(w => `<option>${w}</option>`).join('');
+$('#probs').innerHTML = PROBS.map(p => `<label class="chk"><input type="checkbox" class="prob" value="${p}"> ${p}</label>`).join('');
+$('#works').innerHTML = WORKS.map(w => `<option value="${w}">`).join('');
+$('#eCat').innerHTML = EXP.map(c => `<option>${c}</option>`).join('');
+typeChanged();
+renderTeeth(); renderRows(); updateTotal();
+show('patients');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
